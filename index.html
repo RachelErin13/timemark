@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Timemark Studio — Editable Timestamp &amp; Location Camera</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⏱</div>
+      <div class="brand-text">
+        <h1>Timemark</h1>
+        <p class="brand-sub">Timestamp Camera — Bebas Edit</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btnUploadHeader" class="btn btn-secondary btn-top" title="Upload Foto">
+        <span>📁</span><span class="btn-label">Upload</span>
+      </button>
+      <button type="button" id="btnCameraHeader" class="btn btn-secondary btn-top" title="Buka Kamera">
+        <span>📷</span><span class="btn-label">Kamera</span>
+      </button>
+      <button type="button" id="btnDownload" class="btn btn-primary btn-top" disabled>
+        <span>⬇</span><span>Simpan</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-layout">
+    <!-- Panel Kiri: Preview Foto / Kamera -->
+    <section class="preview-pane" id="previewPane">
+      <div class="preview-toolbar">
+        <div class="pill-group" role="tablist" aria-label="Sumber Foto">
+          <button type="button" id="tabPhoto" class="pill active">🖼️ Editor</button>
+          <button type="button" id="tabCamera" class="pill">📸 Kamera</button>
+        </div>
+
+        <div class="toolbar-right">
+          <span class="image-meta" id="imageMetaInfo">Belum ada foto</span>
+          <button type="button" id="btnToggleExpand" class="btn btn-chip hidden" title="Perbesar / Perkecil Preview">
+            🔍 Perbesar
+          </button>
+        </div>
+      </div>
+
+      <div class="stage" id="dropZone">
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">📸</div>
+          <h2>Upload Foto atau Ambil Langsung</h2>
+          <p>
+            Saat foto di-upload, <strong>jam &amp; tanggal otomatis mengikuti waktu upload</strong>
+            — dan semua info tetap bebas kamu edit.
+          </p>
+          <div class="empty-buttons">
+            <button type="button" id="btnChooseFile" class="btn btn-primary">
+              📁 Pilih dari Galeri
+            </button>
+            <button type="button" id="btnStartCamera" class="btn btn-secondary">
+              📷 Buka Kamera
+            </button>
+          </div>
+          <p class="hint desktop-only-hint">Atau seret &amp; lepas (drag &amp; drop) file gambar ke area ini</p>
+        </div>
+
+        <!-- Camera View -->
+        <div class="camera-box hidden" id="cameraBox">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="camera-controls">
+            <button type="button" id="btnSwitchCamera" class="btn btn-secondary" title="Ganti Kamera">
+              🔄 Balik
+            </button>
+            <button type="button" id="btnCapture" class="btn btn-capture" aria-label="Jepret Foto">
+              <span class="shutter-inner"></span>
+            </button>
+            <button type="button" id="btnCloseCamera" class="btn btn-secondary">
+              ✕ Tutup
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Preview -->
+        <canvas id="previewCanvas" class="hidden"></canvas>
+      </div>
+
+      <div class="status-strip">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-msg" id="statusMsg">Siap digunakan.</span>
+      </div>
+
+      <input type="file" id="fileInput" accept="image/*" class="hidden" />
+      <input type="file" id="logoInput" accept="image/*" class="hidden" />
+    </section>
+
+    <!-- Panel Kanan / Bawah: Kontrol Edit -->
+    <aside class="controls-pane">
+      <!-- Tab Navigasi Khusus Mobile -->
+      <nav class="mobile-tabs" id="mobileTabs" aria-label="Menu Editor">
+        <button type="button" class="m-tab active" data-tab="time">
+          <span>🕒</span><span>Waktu</span>
+        </button>
+        <button type="button" class="m-tab" data-tab="location">
+          <span>📍</span><span>Lokasi</span>
+        </button>
+        <button type="button" class="m-tab" data-tab="style">
+          <span>🎨</span><span>Gaya</span>
+        </button>
+        <button type="button" class="m-tab" data-tab="export">
+          <span>⚙️</span><span>Export</span>
+        </button>
+      </nav>
+
+      <!-- Kartu 1: Tanggal & Jam -->
+      <section class="card mobile-panel active" data-panel="time">
+        <div class="card-header">
+          <h2>🕒 Tanggal &amp; Jam</h2>
+          <span class="badge" id="timeSourceBadge">Siap Upload</span>
+        </div>
+
+        <div class="preset-row">
+          <button type="button" id="btnUseUploadTime" class="btn btn-chip active">
+            Waktu Upload
+          </button>
+          <button type="button" id="btnUseNow" class="btn btn-chip">
+            Jam Sekarang
+          </button>
+          <button type="button" id="btnUseExifTime" class="btn btn-chip" disabled>
+            EXIF Asli Foto
+          </button>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Tanggal</span>
+            <input type="date" id="inputDate" />
+          </label>
+          <label class="field">
+            <span>Jam (JJ:MM:DD)</span>
+            <input type="time" id="inputTime" step="1" />
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Format Tanggal</span>
+            <select id="dateFormat">
+              <option value="id-full">Selasa, 8 Des 2026</option>
+              <option value="id-slash">08/12/2026</option>
+              <option value="iso">2026-12-08</option>
+              <option value="en-short">Dec 8, 2026</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Zona Waktu</span>
+            <input type="text" id="inputTimezone" value="WIB" placeholder="WIB / WITA / WIT" />
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="showSeconds" checked />
+            <span>Tampilkan detik</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="use24Hour" checked />
+            <span>Format 24 jam</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Kartu 2: Lokasi (3 Mode: Kosong / Alamat Manual / Link Google Maps) -->
+      <section class="card mobile-panel" data-panel="location">
+        <div class="card-header">
+          <h2>📍 Lokasi</h2>
+          <span class="badge" id="locationModeBadge">Kosong</span>
+        </div>
+
+        <div class="mode-switch" id="locationModeSwitch" role="tablist" aria-label="Mode Lokasi">
+          <button type="button" class="mode-btn active" data-loc-mode="none">
+            Kosongkan
+          </button>
+          <button type="button" class="mode-btn" data-loc-mode="manual">
+            Alamat Manual
+          </button>
+          <button type="button" class="mode-btn" data-loc-mode="gmaps">
+            Link GMaps
+          </button>
+        </div>
+
+        <!-- Info saat mode Kosong -->
+        <div class="empty-loc-info" id="locNoneInfo">
+          Watermark hanya menampilkan <strong>Tanggal &amp; Jam</strong> (lokasi disembunyikan). Pilih <em>Alamat Manual</em> atau <em>Link GMaps</em> jika ingin menambahkan lokasi.
+        </div>
+
+        <!-- Form Lokasi (muncul saat mode Manual atau Link GMaps) -->
+        <div class="loc-fields hidden" id="locFieldsBox">
+          <!-- Input Khusus Link Google Maps -->
+          <div class="gmaps-box hidden" id="gmapsBox">
+            <label class="field">
+              <span>Tempel Link Google Maps / Koordinat</span>
+              <div class="gmaps-input-row">
+                <input
+                  type="text"
+                  id="inputGmapsLink"
+                  placeholder="https://www.google.com/maps/place/... atau -6.2088, 106.8456"
+                />
+                <button type="button" id="btnParseGmaps" class="btn btn-primary btn-sm">
+                  Ambil
+                </button>
+              </div>
+            </label>
+            <div class="gmaps-helper hidden" id="gmapsShortHelper">
+              <p class="hint" id="gmapsHelperText"></p>
+              <a id="btnOpenShortLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                ↗ Buka Link di Tab Baru
+              </a>
+            </div>
+            <p class="hint">
+              Tips: Buka tempat di Google Maps, salin URL browsernya (<code>google.com/maps/...</code>) atau salin koordinatnya lalu tempel di sini.
+            </p>
+          </div>
+
+          <div class="fav-toolbar">
+            <button type="button" id="btnSaveFavLocation" class="btn btn-chip">
+              ⭐ Simpan Favorit
+            </button>
+          </div>
+
+          <div id="favLocationsList" class="fav-list hidden"></div>
+
+          <label class="field">
+            <span>Nama Tempat / Proyek (Opsional)</span>
+            <input
+              type="text"
+              id="inputPlaceTitle"
+              placeholder="Contoh: Gudang Utama / Proyek Site A"
+            />
+          </label>
+
+          <label class="field">
+            <span>Alamat Lengkap (Bisa Edit Bebas)</span>
+            <textarea
+              id="inputAddress"
+              rows="3"
+              placeholder="Jl. Contoh No. 123, Kecamatan, Kota, Provinsi"
+            ></textarea>
+          </label>
+
+          <div class="grid-2 grid-2-keep">
+            <label class="field">
+              <span>Latitude</span>
+              <input type="text" id="inputLat" value="" placeholder="-6.208800" inputmode="decimal" />
+            </label>
+            <label class="field">
+              <span>Longitude</span>
+              <input type="text" id="inputLng" value="" placeholder="106.845600" inputmode="decimal" />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Tampilan Koordinat</span>
+              <select id="coordFormat">
+                <option value="hide">Sembunyikan Koordinat</option>
+                <option value="decimal">Desimal (-6.2088, 106.8456)</option>
+                <option value="dms">DMS (6°12'31"S 106°50'44"E)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Catatan / Petugas (Opsional)</span>
+              <input type="text" id="inputNote" placeholder="Contoh: Checked by Budi" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kartu 3: Desain & Gaya Watermark -->
+      <section class="card mobile-panel" data-panel="style">
+        <div class="card-header">
+          <h2>🎨 Gaya Watermark</h2>
+        </div>
+
+        <div class="grid-2 grid-2-keep">
+          <label class="field">
+            <span>Template</span>
+            <select id="templateStyle">
+              <option value="timemark">Timemark Classic</option>
+              <option value="modern">Modern Card</option>
+              <option value="minimal">Minimalist Clean</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Posisi</span>
+            <select id="watermarkPos">
+              <option value="bottom-left">Kiri Bawah</option>
+              <option value="bottom-right">Kanan Bawah</option>
+              <option value="top-left">Kiri Atas</option>
+              <option value="top-right">Kanan Atas</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid-2 grid-2-keep">
+          <label class="field">
+            <span>Ukuran Teks (<span id="scaleVal">100%</span>)</span>
+            <input type="range" id="watermarkScale" min="60" max="160" value="100" />
+          </label>
+          <label class="field">
+            <span>Opacity Box (<span id="opacityVal">55%</span>)</span>
+            <input type="range" id="bgOpacity" min="0" max="90" value="55" />
+          </label>
+        </div>
+
+        <div class="grid-2 grid-2-keep">
+          <label class="field">
+            <span>Warna Aksen</span>
+            <input type="color" id="accentColor" value="#facc15" />
+          </label>
+          <label class="field">
+            <span>Tag / Label Status</span>
+            <input type="text" id="inputTag" value="VERIFIED" placeholder="Misal: ON SITE" />
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="showMinimap" />
+            <span>Tampilkan ikon peta mini</span>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" id="showTag" checked />
+            <span>Tampilkan badge label</span>
+          </label>
+        </div>
+
+        <div class="logo-row">
+          <button type="button" id="btnUploadLogo" class="btn btn-secondary btn-sm">
+            🏷️ Tambah Logo Kustom
+          </button>
+          <button type="button" id="btnRemoveLogo" class="btn btn-chip hidden">
+            Hapus Logo
+          </button>
+        </div>
+      </section>
+
+      <!-- Kartu 4: Export -->
+      <section class="card mobile-panel" data-panel="export">
+        <div class="card-header">
+          <h2>⚙️ Pengaturan Export</h2>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>Format File</span>
+            <select id="exportFormat">
+              <option value="image/jpeg">JPEG (.jpg) + EXIF</option>
+              <option value="image/png">PNG (.png)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Kualitas JPEG (<span id="jpegQualityVal">95%</span>)</span>
+            <input type="range" id="jpegQuality" min="60" max="100" value="95" />
+          </label>
+        </div>
+
+        <button type="button" id="btnDownloadPanel" class="btn btn-primary btn-block" disabled>
+          ⬇ Simpan Foto Sekarang
+        </button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- PiexifJS (opsional untuk menulis EXIF saat export JPEG) -->
+  <script src="https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.min.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
