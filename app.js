@@ -30,8 +30,6 @@
     btnSwitchCamera: document.getElementById("btnSwitchCamera"),
     btnCapture: document.getElementById("btnCapture"),
     btnCloseCamera: document.getElementById("btnCloseCamera"),
-    tabPhoto: document.getElementById("tabPhoto"),
-    tabCamera: document.getElementById("tabCamera"),
 
     dropZone: document.getElementById("dropZone"),
     emptyState: document.getElementById("emptyState"),
@@ -276,8 +274,6 @@
       el.btnToggleExpand.classList.remove("hidden");
       el.btnDownload.disabled = false;
       if (el.btnDownloadPanel) el.btnDownloadPanel.disabled = false;
-      el.tabPhoto.classList.add("active");
-      el.tabCamera.classList.remove("active");
 
       el.imageMetaInfo.textContent = `${labelName} • ${img.naturalWidth} × ${img.naturalHeight} px`;
       setStatus(
@@ -322,8 +318,6 @@
       el.dropZone.classList.add("camera-active");
       el.previewPane.classList.remove("sticky-preview");
       el.btnToggleExpand.classList.add("hidden");
-      el.tabCamera.classList.add("active");
-      el.tabPhoto.classList.remove("active");
       setStatus("Kamera aktif. Tekan tombol merah untuk jepret.");
     } catch (err) {
       setStatus("Gagal membuka kamera: " + err.message);
@@ -344,8 +338,6 @@
     } else {
       el.emptyState.classList.remove("hidden");
     }
-    el.tabPhoto.classList.add("active");
-    el.tabCamera.classList.remove("active");
   }
 
   function captureFromCamera() {
@@ -640,7 +632,7 @@
 
       const applyBtn = document.createElement("button");
       applyBtn.type = "button";
-      applyBtn.textContent = `⭐ ${fav.label}`;
+      applyBtn.textContent = fav.label;
       applyBtn.addEventListener("click", () => {
         el.inputPlaceTitle.value = fav.placeTitle || "";
         el.inputAddress.value = fav.address || "";
@@ -726,18 +718,18 @@
     drawRoundedRect(ctx, x, y, size, size, size * 0.12);
     ctx.clip();
 
-    // Map base
-    ctx.fillStyle = "#1e293b";
+    // Map base (Espresso & Champagne)
+    ctx.fillStyle = "#241b16";
     ctx.fillRect(x, y, size, size);
 
     // Subtle blocks & roads
-    ctx.fillStyle = "#293548";
+    ctx.fillStyle = "#31251e";
     ctx.fillRect(x + size * 0.08, y + size * 0.1, size * 0.34, size * 0.28);
     ctx.fillRect(x + size * 0.52, y + size * 0.14, size * 0.38, size * 0.3);
     ctx.fillRect(x + size * 0.12, y + size * 0.54, size * 0.36, size * 0.34);
     ctx.fillRect(x + size * 0.58, y + size * 0.56, size * 0.32, size * 0.3);
 
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.strokeStyle = "rgba(195, 177, 160, 0.35)";
     ctx.lineWidth = Math.max(1.5, size * 0.03);
     ctx.beginPath();
     ctx.moveTo(x, y + size * 0.45);
@@ -749,7 +741,7 @@
     // Radar halo
     const cx = x + size * 0.5;
     const cy = y + size * 0.5;
-    ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+    ctx.fillStyle = "rgba(228, 197, 158, 0.22)";
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.24, 0, Math.PI * 2);
     ctx.fill();
@@ -762,15 +754,15 @@
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#18120e";
     ctx.beginPath();
     ctx.arc(cx, cy - size * 0.06, size * 0.042, 0, Math.PI * 2);
     ctx.fill();
 
     // Compass "N" badge
-    ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+    ctx.fillStyle = "rgba(24, 18, 14, 0.85)";
     ctx.fillRect(x + size * 0.08, y + size * 0.08, size * 0.22, size * 0.18);
-    ctx.fillStyle = "#f8fafc";
+    ctx.fillStyle = "#f7efe5";
     ctx.font = `700 ${Math.round(size * 0.13)}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -808,7 +800,7 @@
     const template = el.templateStyle.value;
     const pos = el.watermarkPos.value;
     const opacity = Number(el.bgOpacity.value) / 100;
-    const accent = el.accentColor.value || "#facc15";
+    const accent = el.accentColor.value || "#e4c59e";
     const hasLocation = state.locationMode !== "none";
     const showMini = hasLocation && el.showMinimap.checked;
     const showTag = el.showTag.checked && el.inputTag.value.trim().length > 0;
@@ -897,16 +889,16 @@
     // Background Card
     if (template !== "minimal") {
       drawRoundedRect(ctx, boxX, boxY, boxW, boxH, template === "modern" ? unit * 0.75 : unit * 0.45);
-      ctx.fillStyle = `rgba(10, 15, 28, ${opacity})`;
+      ctx.fillStyle = `rgba(56, 50, 45, ${opacity})`;
       ctx.fill();
 
       if (template === "modern") {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.strokeStyle = "rgba(228, 197, 158, 0.26)";
         ctx.lineWidth = Math.max(1, unit * 0.06);
         ctx.stroke();
       }
     } else {
-      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowColor = "rgba(17, 12, 9, 0.88)";
       ctx.shadowBlur = unit * 0.45;
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = unit * 0.1;
@@ -950,7 +942,7 @@
         drawRoundedRect(ctx, headerX, badgeY, badgeW, badgeH, badgeH / 2);
         ctx.fill();
 
-        ctx.fillStyle = "#0f172a";
+        ctx.fillStyle = "#1a120d";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(tagText, headerX + badgeW / 2, badgeY + badgeH / 2 + 1);
@@ -999,9 +991,9 @@
     if (coordLines.length) {
       cursorY += unit * 0.2;
       ctx.font = metaFont;
-      ctx.fillStyle = "rgba(148, 163, 184, 0.95)";
+      ctx.fillStyle = "rgba(223, 210, 196, 0.92)";
       coordLines.forEach((line) => {
-        ctx.fillText(`📍 ${line}`, cursorX, cursorY);
+        ctx.fillText(line, cursorX, cursorY);
         cursorY += metaLineH;
       });
     }
@@ -1010,7 +1002,7 @@
     if (noteLines.length) {
       cursorY += unit * 0.15;
       ctx.font = metaFont;
-      ctx.fillStyle = "rgba(226, 232, 240, 0.9)";
+      ctx.fillStyle = "rgba(245, 236, 224, 0.9)";
       noteLines.forEach((line) => {
         ctx.fillText(line, cursorX, cursorY);
         cursorY += metaLineH;
@@ -1043,7 +1035,7 @@
     const d = getSelectedDateObject();
     const stamp = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
     const ext = mime === "image/png" ? "png" : "jpg";
-    const filename = `Timemark_${stamp}.${ext}`;
+    const filename = `LOCUS_${stamp}.${ext}`;
 
     let dataUrl = el.previewCanvas.toDataURL(mime, quality);
 
@@ -1052,7 +1044,7 @@
         const exifDateStr = `${d.getFullYear()}:${pad2(d.getMonth() + 1)}:${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
         const exifObj = {
           "0th": {
-            [piexif.ImageIFD.Software]: "Timemark Studio",
+            [piexif.ImageIFD.Software]: "LOCUS",
             [piexif.ImageIFD.DateTime]: exifDateStr,
           },
           Exif: {
@@ -1126,8 +1118,6 @@
     // Camera
     el.btnCameraHeader.addEventListener("click", startCamera);
     el.btnStartCamera.addEventListener("click", startCamera);
-    el.tabCamera.addEventListener("click", startCamera);
-    el.tabPhoto.addEventListener("click", stopCamera);
     el.btnCloseCamera.addEventListener("click", stopCamera);
     el.btnCapture.addEventListener("click", captureFromCamera);
     el.btnSwitchCamera.addEventListener("click", () => {
@@ -1259,7 +1249,7 @@
       el.btnToggleExpand.addEventListener("click", () => {
         const expanded = el.dropZone.classList.toggle("expanded");
         el.previewPane.classList.toggle("sticky-preview", !expanded);
-        el.btnToggleExpand.textContent = expanded ? "🔽 Perkecil" : "🔍 Perbesar";
+        el.btnToggleExpand.textContent = expanded ? "Perkecil" : "Perbesar";
       });
     }
 

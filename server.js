@@ -75,7 +75,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("Timemark Studio berjalan di:");
+  console.log("LOCUS berjalan di:");
   console.log(`  Lokal : http://localhost:${PORT}`);
   console.log("  Ready untuk resolve link maps.app.goo.gl secara langsung!");
 });

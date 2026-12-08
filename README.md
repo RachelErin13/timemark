@@ -1,6 +1,6 @@
-# Timemark Studio
+# LOCUS
 
-Aplikasi web timestamp & geotag camera yang fleksibel dan bebas diedit.
+Aplikasi web timestamp & geotag camera bertema Espresso & Champagne yang fleksibel dan bebas diedit.
 
 ## Fitur Utama
 - **Jam Otomatis Waktu Upload**: Foto yang di-upload otomatis memakai jam & tanggal saat upload (bukan jam lama galeri), tetap bisa diganti ke jam sekarang, EXIF asli foto, atau diedit manual hingga detik.
